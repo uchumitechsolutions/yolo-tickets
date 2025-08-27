@@ -50,7 +50,11 @@ export default function Header() {
               <Button 
                 variant="ghost" 
                 className="w-full justify-start text-red-600 hover:text-red-700"
-                onClick={() => window.location.href = '/api/logout'}
+                onClick={() => {
+                  fetch('/api/logout', { method: 'POST' })
+                    .then(() => window.location.href = '/')
+                    .catch(() => window.location.href = '/')
+                }}
                 data-testid="mobile-button-logout"
               >
                 <LogOut className="w-4 h-4 mr-2" />
@@ -59,21 +63,23 @@ export default function Header() {
             </>
           ) : (
             <div className="space-y-2">
-              <Button 
-                variant="outline" 
-                className="w-full"
-                onClick={() => window.location.href = '/api/login'}
-                data-testid="mobile-button-signin"
-              >
-                Sign In
-              </Button>
-              <Button 
-                className="w-full"
-                onClick={() => window.location.href = '/api/login'}
-                data-testid="mobile-button-signup"
-              >
-                Sign Up
-              </Button>
+              <Link href="/auth">
+                <Button 
+                  variant="outline" 
+                  className="w-full"
+                  data-testid="mobile-button-signin"
+                >
+                  Sign In
+                </Button>
+              </Link>
+              <Link href="/auth">
+                <Button 
+                  className="w-full"
+                  data-testid="mobile-button-signup"
+                >
+                  Sign Up
+                </Button>
+              </Link>
             </div>
           )}
         </div>
@@ -128,7 +134,11 @@ export default function Header() {
         )}
         <DropdownMenuItem 
           className="text-red-600 focus:text-red-700"
-          onClick={() => window.location.href = '/api/logout'}
+          onClick={() => {
+            fetch('/api/logout', { method: 'POST' })
+              .then(() => window.location.href = '/')
+              .catch(() => window.location.href = '/')
+          }}
         >
           <LogOut className="w-4 h-4 mr-2" />
           Sign Out
@@ -196,19 +206,21 @@ export default function Header() {
               </>
             ) : (
               <div className="hidden md:flex items-center space-x-2">
-                <Button 
-                  variant="outline"
-                  onClick={() => window.location.href = '/api/login'}
-                  data-testid="button-signin"
-                >
-                  Sign In
-                </Button>
-                <Button 
-                  onClick={() => window.location.href = '/api/login'}
-                  data-testid="button-signup"
-                >
-                  Sign Up
-                </Button>
+                <Link href="/auth">
+                  <Button 
+                    variant="outline"
+                    data-testid="button-signin"
+                  >
+                    Sign In
+                  </Button>
+                </Link>
+                <Link href="/auth">
+                  <Button 
+                    data-testid="button-signup"
+                  >
+                    Sign Up
+                  </Button>
+                </Link>
               </div>
             )}
 

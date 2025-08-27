@@ -13,6 +13,7 @@ import Cart from "@/pages/cart";
 import Checkout from "@/pages/checkout";
 import OrganizerDashboard from "@/pages/organizer-dashboard";
 import AdminDashboard from "@/pages/admin-dashboard";
+import AuthPage from "@/pages/auth-page";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 
@@ -29,19 +30,14 @@ function Router() {
 
   return (
     <Switch>
-      {!isAuthenticated ? (
-        <Route path="/" component={Landing} />
-      ) : (
-        <>
-          <Route path="/" component={Home} />
-          <Route path="/events" component={Events} />
-          <Route path="/events/:id" component={EventDetail} />
-          <Route path="/cart" component={Cart} />
-          <Route path="/checkout" component={Checkout} />
-          <Route path="/organizer" component={OrganizerDashboard} />
-          <Route path="/admin" component={AdminDashboard} />
-        </>
-      )}
+      <Route path="/" component={isAuthenticated ? Home : Landing} />
+      <Route path="/events" component={Events} />
+      <Route path="/events/:id" component={EventDetail} />
+      <Route path="/cart" component={Cart} />
+      <Route path="/checkout" component={Checkout} />
+      <Route path="/organizer" component={OrganizerDashboard} />
+      <Route path="/admin" component={AdminDashboard} />
+      <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />
     </Switch>
   );

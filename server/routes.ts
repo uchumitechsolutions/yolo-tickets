@@ -1,19 +1,18 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, requireAuth } from "./auth";
 import { insertEventSchema, insertTicketTypeSchema, insertOrderSchema, insertOrderItemSchema } from "@shared/schema";
 import { z } from "zod";
 
-export async function registerRoutes(app: Express): Promise<Server> {
+export function registerRoutes(app: Express): Server {
   // Auth middleware
-  await setupAuth(app);
+  setupAuth(app);
 
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  // Auth routes (now handled in auth.ts)
+  app.get('/api/auth/user', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const user = req.user;
       res.json(user);
     } catch (error) {
       console.error("Error fetching user:", error);
@@ -55,10 +54,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Protected event routes for organizers
-  app.post('/api/events', isAuthenticated, async (req: any, res) => {
+  app.post('/api/events', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userId = req.user.id;
+      const user = req.user;
       
       if (!user || (user.role !== "organizer" && user.role !== "admin")) {
         return res.status(403).json({ message: "Unauthorized - Organizer access required" });
@@ -80,10 +79,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/events/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/events/:id', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userId = req.user.id;
+      const user = req.user;
       const event = await storage.getEventById(req.params.id);
       
       if (!event) {
@@ -106,10 +105,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/events/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/events/:id', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userId = req.user.id;
+      const user = req.user;
       const event = await storage.getEventById(req.params.id);
       
       if (!event) {
@@ -128,9 +127,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/organizer/events', isAuthenticated, async (req: any, res) => {
+  app.get('/api/organizer/events', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const events = await storage.getEventsByOrganizer(userId);
       res.json(events);
     } catch (error) {
@@ -140,10 +139,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Ticket type routes
-  app.post('/api/events/:eventId/ticket-types', isAuthenticated, async (req: any, res) => {
+  app.post('/api/events/:eventId/ticket-types', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userId = req.user.id;
+      const user = req.user;
       const event = await storage.getEventById(req.params.eventId);
       
       if (!event) {
@@ -250,9 +249,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/user/orders', isAuthenticated, async (req: any, res) => {
+  app.get('/api/user/orders', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const orders = await storage.getOrdersByUser(userId);
       res.json(orders);
     } catch (error) {
@@ -262,10 +261,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Analytics routes
-  app.get('/api/events/:id/analytics', isAuthenticated, async (req: any, res) => {
+  app.get('/api/events/:id/analytics', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userId = req.user.id;
+      const user = req.user;
       const event = await storage.getEventById(req.params.id);
       
       if (!event) {
@@ -284,9 +283,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/organizer/analytics', isAuthenticated, async (req: any, res) => {
+  app.get('/api/organizer/analytics', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const analytics = await storage.getOrganizerAnalytics(userId);
       res.json(analytics);
     } catch (error) {
@@ -295,10 +294,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/admin/analytics', isAuthenticated, async (req: any, res) => {
+  app.get('/api/admin/analytics', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const user = req.user;
       
       if (user?.role !== "admin") {
         return res.status(403).json({ message: "Unauthorized - Admin access required" });
@@ -313,10 +311,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes
-  app.put('/api/admin/users/:id/role', isAuthenticated, async (req: any, res) => {
+  app.put('/api/admin/users/:id/role', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const user = req.user;
       
       if (user?.role !== "admin") {
         return res.status(403).json({ message: "Unauthorized - Admin access required" });

@@ -28,9 +28,11 @@ export const sessions = pgTable(
 // Users table for Replit Auth
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: varchar("username").unique().notNull(),
   email: varchar("email").unique(),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
+  password: varchar("password").notNull(),
   profileImageUrl: varchar("profile_image_url"),
   role: varchar("role").default("attendee"), // attendee, organizer, admin
   createdAt: timestamp("created_at").defaultNow(),
